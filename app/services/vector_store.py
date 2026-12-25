@@ -21,17 +21,13 @@ LLM_MODEL_NAME = "llama3.2:3b"
 CHROMA_DB_PATH = "app/chroma_db"
 COLLECTION_NAME = "hr_policy_handbook_v2"
 
-DEFAULT_TOP_K = 3
-CANDIDATE_MULTIPLIER = 3
+DEFAULT_TOP_K = 5
+CANDIDATE_MULTIPLIER = 5
+MIN_CANDIDATES = 15
 EMBEDDING_BATCH_SIZE = 32
 
 SEMANTIC_WEIGHT = 0.65
 BM25_WEIGHT = 0.35
-
-# Cross-Encoder scores are ranking scores, not probabilities.
-# Use a low threshold initially and evaluate with more documents.
-MIN_RERANK_SCORE = 0.0
-MIN_HYBRID_SCORE = 0.0
 
 
 # ==========================================
@@ -72,6 +68,7 @@ collection = client.get_or_create_collection(
 # ==========================================
 
 def normalize_text(text):
+
     return re.sub(
         r"\s+",
         " ",
@@ -80,6 +77,7 @@ def normalize_text(text):
 
 
 def tokenize_text(text):
+
     return re.findall(
         r"[a-z0-9]+",
         normalize_text(text)
@@ -87,7 +85,6 @@ def tokenize_text(text):
 
 
 def clean_translated_query(text):
-    """Clean quotes and unnecessary labels from translation."""
 
     text = str(text).strip()
 
@@ -98,9 +95,7 @@ def clean_translated_query(text):
         flags=re.IGNORECASE
     )
 
-    text = text.strip().strip('"').strip("'").strip()
-
-    return text
+    return text.strip().strip('"').strip("'")
 
 
 # ==========================================
@@ -110,18 +105,19 @@ def clean_translated_query(text):
 def translate_query_to_english(query):
 
     prompt = f"""
-You are an HR search query translator.
+You are an HR policy search query translator.
 
-Translate the employee's question into a short,
-natural English search query.
+Convert the employee question into a clear English
+search query.
 
 Rules:
-1. Understand Hindi, English and Hinglish.
+1. Understand English, Hindi and Hinglish.
 2. Preserve the exact meaning of the question.
-3. Preserve important HR policy terms.
-4. Do not answer the question.
-5. Do not explain anything.
-6. Return only the English search query.
+3. Preserve important words and phrases.
+4. Do not remove policy terms, dates or conditions.
+5. Do not answer the question.
+6. Do not add unrelated concepts.
+7. Return only the English search query.
 
 Employee question:
 {query}
@@ -130,6 +126,7 @@ English search query:
 """
 
     try:
+
         response = requests.post(
             OLLAMA_URL,
             json={
@@ -151,15 +148,19 @@ English search query:
             ""
         )
 
-        translated = clean_translated_query(translated)
+        translated = clean_translated_query(
+            translated
+        )
 
         if translated:
             return translated
 
     except requests.RequestException as error:
+
         print("Translation request failed:", error)
 
     except (ValueError, KeyError, TypeError) as error:
+
         print("Translation response error:", error)
 
     print("Using original query as fallback.")
@@ -183,6 +184,30 @@ def expand_query(query):
             "annual leave entitlement",
             "number of annual leave days",
             "vacation days per year"
+        ],
+
+        "leave balance": [
+            "leave balance",
+            "available leave balance",
+            "remaining annual leave",
+            "check leave balance with HR",
+            "unused leave days"
+        ],
+
+        "non-refundable": [
+            "non-refundable travel",
+            "non-refundable travel booking",
+            "check leave balance before booking",
+            "available leave balance before travel",
+            "confirm leave balance with HR before booking"
+        ],
+
+        "travel arrangements": [
+            "travel arrangements",
+            "travel booking",
+            "holiday booking",
+            "booking non-refundable travel",
+            "leave balance before making travel arrangements"
         ],
 
         "sick leave": [
@@ -309,6 +334,7 @@ def store_chunks(chunks, filename):
 def delete_document_chunks(filename):
 
     if filename:
+
         collection.delete(
             where={"filename": filename}
         )
@@ -333,9 +359,13 @@ def bm25_search(query, documents, top_k):
     if not tokenized_query:
         return []
 
-    bm25 = BM25Okapi(tokenized_documents)
+    bm25 = BM25Okapi(
+        tokenized_documents
+    )
 
-    scores = bm25.get_scores(tokenized_query)
+    scores = bm25.get_scores(
+        tokenized_query
+    )
 
     ranked_indices = sorted(
         range(len(scores)),
@@ -365,7 +395,7 @@ def bm25_search(query, documents, top_k):
 
 
 # ==========================================
-# HYBRID SEARCH + MULTILINGUAL RETRIEVAL
+# HYBRID SEARCH + RERANKING
 # ==========================================
 
 def search_chunks(query, top_k=DEFAULT_TOP_K):
@@ -381,15 +411,19 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
     total_chunks = collection.count()
 
     if total_chunks == 0:
+        print("No documents found in ChromaDB.")
         return []
 
     candidate_k = min(
-        top_k * CANDIDATE_MULTIPLIER,
+        max(
+            top_k * CANDIDATE_MULTIPLIER,
+            MIN_CANDIDATES
+        ),
         total_chunks
     )
 
     # --------------------------------------
-    # STEP 1: TRANSLATE QUERY
+    # STEP 1: ORIGINAL + TRANSLATED QUERY
     # --------------------------------------
 
     original_query = query.strip()
@@ -401,8 +435,15 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
     print("Original query:", original_query)
     print("English search query:", english_query)
 
+    search_queries = list(
+        dict.fromkeys([
+            original_query,
+            english_query
+        ])
+    )
+
     # --------------------------------------
-    # STEP 2: LOAD DOCUMENTS
+    # STEP 2: LOAD STORED DOCUMENTS
     # --------------------------------------
 
     stored = collection.get(
@@ -417,7 +458,10 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
 
     all_documents = []
 
-    for text, metadata in zip(documents, metadatas):
+    for text, metadata in zip(
+        documents,
+        metadatas
+    ):
 
         if not text or not text.strip():
             continue
@@ -432,7 +476,7 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
             ),
             "page_number": metadata.get(
                 "page_number",
-                "Unknown"
+                1
             )
         })
 
@@ -440,7 +484,7 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
         return []
 
     # --------------------------------------
-    # STEP 3: INITIALIZE RESULT COLLECTION
+    # STEP 3: RESULT COLLECTION
     # --------------------------------------
 
     fused_results = {}
@@ -456,13 +500,6 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
     # --------------------------------------
     # STEP 4: SEMANTIC SEARCH
     # --------------------------------------
-
-    search_queries = list(
-        dict.fromkeys([
-            original_query,
-            english_query
-        ])
-    )
 
     for search_query in search_queries:
 
@@ -494,7 +531,10 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
             semantic_results.get("distances") or [[]]
         )
 
-        if not semantic_documents or not semantic_documents[0]:
+        if (
+            not semantic_documents
+            or not semantic_documents[0]
+        ):
             continue
 
         for rank, (text, metadata, distance) in enumerate(
@@ -516,7 +556,7 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
                 ),
                 "page_number": metadata.get(
                     "page_number",
-                    "Unknown"
+                    1
                 ),
                 "distance": (
                     float(distance)
@@ -551,14 +591,24 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
                 )
             ):
 
-                fused_results[key]["distance"] = current_distance
+                fused_results[key]["distance"] = (
+                    current_distance
+                )
 
     # --------------------------------------
     # STEP 5: BM25 + QUERY EXPANSION
     # --------------------------------------
 
-    expanded_queries = expand_query(
-        english_query
+    expanded_queries = []
+
+    for search_query in search_queries:
+
+        expanded_queries.extend(
+            expand_query(search_query)
+        )
+
+    expanded_queries = list(
+        dict.fromkeys(expanded_queries)
     )
 
     for expanded_query in expanded_queries:
@@ -618,10 +668,20 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
     # STEP 7: CROSS-ENCODER RERANKING
     # --------------------------------------
 
-    pairs = [
-        (english_query, item["text"])
-        for item in candidates
-    ]
+    # Score each candidate against both queries.
+    # Keep the better score because Hindi/Hinglish
+    # translation may not preserve every keyword.
+
+    pairs = []
+
+    for item in candidates:
+
+        for search_query in search_queries:
+
+            pairs.append((
+                search_query,
+                item["text"]
+            ))
 
     scores = reranker.predict(
         pairs,
@@ -629,24 +689,34 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
         show_progress_bar=False
     )
 
-    for item, score in zip(candidates, scores):
+    query_count = len(search_queries)
 
-        item["rerank_score"] = float(score)
+    for index, item in enumerate(candidates):
 
-    # --------------------------------------
-    # STEP 8: RELEVANCE FILTERING
-    # --------------------------------------
+        candidate_scores = [
+            float(scores[
+                index * query_count + query_index
+            ])
+            for query_index in range(query_count)
+        ]
 
-    relevant_candidates = [
-        item for item in candidates
-        if (
-            item["rerank_score"] >= MIN_RERANK_SCORE
-            and item["hybrid_score"] >= MIN_HYBRID_SCORE
+        item["rerank_score"] = max(
+            candidate_scores
         )
-    ]
 
-    relevant_candidates.sort(
-        key=lambda item: item["rerank_score"],
+    # --------------------------------------
+    # STEP 8: RANK RESULTS
+    # --------------------------------------
+
+    # Cross-encoder scores are ranking scores,
+    # not probabilities. Do not reject a chunk
+    # just because its score is below zero.
+
+    candidates.sort(
+        key=lambda item: (
+            item["rerank_score"],
+            item["hybrid_score"]
+        ),
         reverse=True
     )
 
@@ -656,7 +726,7 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
 
     print("\nRetrieval candidates:")
 
-    for item in candidates[:5]:
+    for item in candidates[:10]:
 
         print({
             "filename": item["filename"],
@@ -667,19 +737,21 @@ def search_chunks(query, top_k=DEFAULT_TOP_K):
             "hybrid_score": round(
                 item["hybrid_score"], 4
             ),
-            "text_preview": item["text"][:120]
+            "text_preview": item["text"][:180]
         })
 
+    final_results = candidates[:top_k]
+
     print(
-        "Relevant chunks returned:",
-        len(relevant_candidates[:top_k])
+        "\nRelevant chunks returned:",
+        len(final_results)
     )
 
     # --------------------------------------
     # STEP 10: FINAL RESULTS
     # --------------------------------------
 
-    return relevant_candidates[:top_k]
+    return final_results
 
 
 # ==========================================
@@ -694,9 +766,10 @@ def get_collection_stats():
         "embedding_model": EMBEDDING_MODEL_NAME,
         "reranker_model": RERANKER_MODEL_NAME,
         "search_method": (
-            "Multilingual Query Translation + "
+            "Original + Multilingual Query Translation + "
             "Hybrid Semantic and BM25 Search + "
-            "Query Expansion + Cross-Encoder Reranking"
+            "HR Query Expansion + Cross-Encoder Reranking"
         ),
-        "rerank_threshold": MIN_RERANK_SCORE
+        "rerank_threshold": None,
+        "rerank_filtering": False
     }

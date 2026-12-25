@@ -5,14 +5,12 @@ from pydantic import BaseModel
 from app.services.vector_store import search_chunks
 from app.services.llm import generate_answer
 
+
 router = APIRouter()
 
 FALLBACK_ANSWER = (
     "This information is not available in the HR policy handbook."
 )
-
-# Experimental Cross-Encoder threshold
-RERANK_SCORE_THRESHOLD = 0.0
 
 
 class ChatRequest(BaseModel):
@@ -21,6 +19,7 @@ class ChatRequest(BaseModel):
 
 @router.post("/chat")
 def chat_with_hr_policy(request: ChatRequest):
+
     question = request.question.strip()
 
     if not question:
@@ -30,16 +29,17 @@ def chat_with_hr_policy(request: ChatRequest):
         )
 
     # Hybrid retrieval + Cross-Encoder reranking
-    retrieved_chunks = search_chunks(question, top_k=3)
+    # No fixed reranking threshold:
+    # Cross-Encoder scores are ranking scores,
+    # not probabilities.
 
-    # Keep only sufficiently relevant results
-    relevant_chunks = [
-        item for item in retrieved_chunks
-        if item.get("rerank_score") is not None
-        and item["rerank_score"] >= RERANK_SCORE_THRESHOLD
-    ]
+    retrieved_chunks = search_chunks(
+        question,
+        top_k=5
+    )
 
-    if not relevant_chunks:
+    if not retrieved_chunks:
+
         return {
             "question": question,
             "answer": FALLBACK_ANSWER,
@@ -48,10 +48,14 @@ def chat_with_hr_policy(request: ChatRequest):
         }
 
     context = "\n\n".join(
-        item["text"] for item in relevant_chunks
+        item["text"]
+        for item in retrieved_chunks
     )
 
-    answer = generate_answer(question, context)
+    answer = generate_answer(
+        question,
+        context
+    )
 
     sources = [
         {
@@ -62,12 +66,15 @@ def chat_with_hr_policy(request: ChatRequest):
             "hybrid_score": item.get("hybrid_score"),
             "distance": item.get("distance")
         }
-        for item in relevant_chunks
+        for item in retrieved_chunks
     ]
 
     return {
         "question": question,
         "answer": answer,
-        "context": [item["text"] for item in relevant_chunks],
+        "context": [
+            item["text"]
+            for item in retrieved_chunks
+        ],
         "sources": sources
     }
