@@ -7,196 +7,665 @@
 <title>HR Policy AI Assistant</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
- --bg:#0b1020;--panel:#111a2e;--panel2:#17233a;
- --border:#26344e;--text:#edf3ff;--muted:#91a1bb;
- --blue:#4385ff;--green:#29c58a;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-body{
- font-family:Inter,Segoe UI,Arial,sans-serif;
- background:var(--bg);color:var(--text);
- height:100vh;overflow:hidden;
+
+:root {
+  --bg: #080d19;
+  --panel: #101a2d;
+  --panel2: #192840;
+  --border: #293b58;
+  --text: #f1f5ff;
+  --muted: #9baec9;
+  --blue: #5794ff;
+  --green: #36d6a0;
 }
-.app{display:flex;height:100vh;width:100%;min-width:0}
-.sidebar{
- flex:0 0 260px;background:#0e1729;
- border-right:1px solid var(--border);
- display:flex;flex-direction:column;padding:20px;gap:18px;
- min-width:0;
+
+body {
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(67,133,255,.13), transparent 38%),
+    radial-gradient(ellipse at 90% 100%, rgba(118,88,237,.10), transparent 38%),
+    var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  letter-spacing: .1px;
 }
-.brand{display:flex;align-items:center;gap:12px}
-.logo{
- width:42px;height:42px;border-radius:13px;
- background:linear-gradient(135deg,#4385ff,#7658ed);
- display:grid;place-items:center;font-size:22px;
+
+button, input {
+  font-family: inherit;
 }
-.brand h2{font-size:17px}
-.brand p{font-size:11px;color:var(--muted);margin-top:4px}
-.new-chat{
- padding:13px;border:1px solid #426fc2;
- background:#172c4e;color:white;border-radius:10px;
- cursor:pointer;font-weight:600;
+
+button {
+  color: inherit;
 }
-.new-chat:hover{background:#203d69}
-.side-label{
- font-size:11px;text-transform:uppercase;
- letter-spacing:1px;color:var(--muted);margin:5px 0;
+
+.app {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  min-width: 0;
 }
-.history-list{overflow-y:auto;flex:1;min-height:0}
-.history-item{
- padding:11px;border-radius:8px;color:#c5d1e5;
- font-size:13px;cursor:pointer;margin-bottom:5px;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+
+.sidebar {
+  flex: 0 0 260px;
+  background: rgba(12,22,40,.96);
+  border-right: 1px solid rgba(115,150,205,.16);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 18px;
+  gap: 18px;
+  min-width: 0;
 }
-.history-item:hover,.history-item.active{background:var(--panel2)}
-.sidebar-bottom{
- border-top:1px solid var(--border);padding-top:15px;
- color:var(--muted);font-size:12px;line-height:1.7;
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.main{
- flex:1;display:flex;flex-direction:column;
- min-width:0;overflow:hidden;
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg,#4385ff,#7658ed);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: 0 5px 22px rgba(67,133,255,.3);
 }
-.topbar{
- flex:0 0 70px;border-bottom:1px solid var(--border);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 24px;background:#0e1729;gap:10px;
+
+.brand h2 {
+  font-size: 17px;
+  letter-spacing: -.4px;
 }
-.topbar h3{font-size:15px}
-.status{font-size:12px;color:var(--green);white-space:nowrap}
-.content{
- flex:1;display:grid;
- grid-template-columns:minmax(0,1fr) minmax(260px,310px);
- min-width:0;min-height:0;width:100%;overflow:hidden;
+
+.brand p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
 }
-.chat-area{
- display:flex;flex-direction:column;
- min-width:0;min-height:0;
+
+.new-chat {
+  padding: 13px;
+  border: 1px solid rgba(87,148,255,.45);
+  background: linear-gradient(135deg,#244b82,#273c72);
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: .2s ease;
 }
-.messages{
- flex:1;overflow-y:auto;min-height:0;
- padding:28px clamp(16px,5%,55px);
- scroll-behavior:smooth;
+
+.new-chat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(67,133,255,.2);
 }
-.welcome{text-align:center;margin:9vh auto 35px;max-width:520px}
-.welcome-icon{
- margin:auto auto 18px;width:65px;height:65px;
- border-radius:20px;display:grid;place-items:center;
- font-size:30px;background:linear-gradient(135deg,#193b70,#382d72);
+
+.side-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin: 5px 0;
 }
-.welcome h1{font-size:27px;margin-bottom:12px}
-.welcome p{color:var(--muted);font-size:14px;line-height:1.7}
-.suggestions{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;max-width:620px;margin:25px auto;
+
+.history-list {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
-.suggestion{
- padding:13px;text-align:left;background:var(--panel);
- border:1px solid var(--border);border-radius:10px;
- color:#dce7fa;font-size:12px;cursor:pointer;
+
+.history-item {
+  padding: 11px;
+  border-radius: 8px;
+  color: #c5d1e5;
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background .2s, color .2s;
 }
-.suggestion:hover{border-color:var(--blue)}
-.message{display:flex;gap:12px;margin:20px 0;align-items:flex-start}
-.avatar{
- width:34px;height:34px;flex-shrink:0;border-radius:11px;
- display:grid;place-items:center;background:#1c3760;font-size:15px;
+
+.history-item:hover,
+.history-item.active {
+  background: rgba(87,148,255,.13);
+  color: white;
 }
-.message.user{flex-direction:row-reverse}
-.message.user .avatar{background:#285b50}
-.bubble{
- max-width:85%;min-width:0;padding:14px 16px;
- border-radius:13px;background:var(--panel2);
- font-size:14px;line-height:1.7;
- white-space:pre-wrap;overflow-wrap:anywhere;
+
+.sidebar-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
 }
-.message.user .bubble{background:#1b3761}
-.source-details{
- margin-top:12px;border-top:1px solid var(--border);
- padding-top:10px;font-size:12px;
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
-.source-details summary{color:#8bb7ff;cursor:pointer;font-weight:600}
-.source-card{
- background:#101b30;border:1px solid var(--border);
- border-radius:8px;padding:11px;margin-top:9px;
- color:#b9c8dd;font-size:12px;line-height:1.6;
+
+.topbar {
+  flex: 0 0 70px;
+  border-bottom: 1px solid rgba(115,150,205,.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  background: rgba(12,22,40,.92);
+  backdrop-filter: blur(16px);
+  gap: 10px;
 }
-.source-title{color:#8db7ff;font-weight:600;margin-bottom:5px}
-.composer-wrap{padding:15px clamp(16px,5%,55px) 20px}
-.composer{
- display:flex;align-items:center;gap:10px;
- background:var(--panel);border:1px solid var(--border);
- border-radius:14px;padding:9px 10px;
+
+.topbar h3 {
+  font-size: 16px;
+  letter-spacing: -.3px;
 }
-.composer:focus-within{border-color:var(--blue)}
-.composer input{
- flex:1;min-width:0;background:transparent;border:0;
- outline:0;color:white;padding:9px;font-size:14px;
+
+.status {
+  font-size: 12px;
+  color: var(--green);
+  white-space: nowrap;
+  background: rgba(41,197,138,.09);
+  border: 1px solid rgba(41,197,138,.2);
+  padding: 7px 12px;
+  border-radius: 30px;
 }
-.send{
- background:var(--blue);border:0;color:white;
- border-radius:9px;padding:11px 17px;
- cursor:pointer;font-weight:600;white-space:nowrap;
+
+.content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(260px,310px);
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
 }
-.send:disabled{opacity:.5;cursor:not-allowed}
-.hint{text-align:center;color:#667994;font-size:10px;margin-top:10px}
-.right-panel{
- min-width:0;width:100%;border-left:1px solid var(--border);
- background:#0e1729;padding:22px 17px;overflow-y:auto;
- overflow-x:hidden;
+
+.chat-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
-.panel-heading{font-size:14px;font-weight:700;margin-bottom:7px}
-.panel-sub{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:16px}
-.upload-box{
- border:1px dashed #405779;background:#131f34;
- border-radius:12px;padding:20px 12px;text-align:center;
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 28px clamp(16px,5%,55px);
+  scroll-behavior: smooth;
 }
-.upload-icon{font-size:27px;margin-bottom:9px}
-.upload-box p{font-size:12px;color:var(--muted);margin-bottom:13px}
-.upload-btn{
- display:inline-block;background:#244a80;color:white;
- border-radius:8px;padding:10px 14px;font-size:12px;
- cursor:pointer;border:0;
+
+.welcome {
+  text-align: center;
+  margin: 11vh auto 35px;
+  max-width: 520px;
 }
-#pdfFile{display:none}
-.section-title{font-size:12px;font-weight:700;margin:25px 0 12px}
-.doc-list{display:flex;flex-direction:column;gap:9px}
-.doc-item{
- padding:11px;background:var(--panel);
- border:1px solid var(--border);border-radius:9px;
- display:flex;gap:9px;align-items:center;min-width:0;
+
+.welcome-icon {
+  margin: auto auto 18px;
+  width: 65px;
+  height: 65px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  background: linear-gradient(135deg,#24549a,#5940a5);
+  box-shadow: 0 12px 35px rgba(67,133,255,.2);
 }
-.doc-icon{font-size:19px}
-.doc-info{flex:1;min-width:0}
-.doc-name{font-size:11px;overflow-wrap:anywhere}
-.doc-size{font-size:10px;color:var(--muted);margin-top:4px}
-.delete-btn{
- background:transparent;color:#ff8585;border:0;
- cursor:pointer;font-size:11px;padding:5px;
+
+.welcome h1 {
+  font-size: clamp(25px,3vw,34px);
+  letter-spacing: -1px;
+  margin-bottom: 12px;
 }
-.refresh-btn{
- margin-top:12px;width:100%;background:transparent;
- border:1px solid var(--border);color:#b9c8dd;
- border-radius:8px;padding:10px;cursor:pointer;font-size:11px;
+
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 470px;
+  margin: auto;
 }
-.typing{color:var(--muted);font-size:12px;padding:8px}
-.empty-docs{font-size:12px;color:var(--muted);line-height:1.6}
-@media(max-width:950px){
- .sidebar{flex-basis:210px;padding:14px}
- .content{grid-template-columns:minmax(0,1fr) 260px}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 620px;
+  margin: 25px auto;
 }
-@media(max-width:680px){
- body{overflow:auto}
- .app{min-height:100vh;height:100dvh}
- .sidebar{display:none}
- .content{grid-template-columns:1fr}
- .right-panel{display:none}
- .topbar{padding:0 15px}
- .messages{padding:18px 14px}
- .composer-wrap{padding:12px}
- .welcome h1{font-size:22px}
- .suggestions{grid-template-columns:1fr}
- .bubble{max-width:90%}
+
+.suggestion {
+  padding: 13px;
+  text-align: left;
+  background: rgba(19,32,54,.85);
+  border: 1px solid rgba(115,150,205,.2);
+  border-radius: 13px;
+  color: #dce7fa;
+  font-size: 12px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.suggestion:hover {
+  background: rgba(43,74,119,.35);
+  border-color: var(--blue);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(0,0,0,.15);
+}
+
+.message {
+  display: flex;
+  gap: 13px;
+  margin: 25px 0;
+  align-items: flex-start;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #1c3760;
+  font-size: 15px;
+  border: 1px solid rgba(115,150,205,.2);
+  box-shadow: 0 3px 12px rgba(0,0,0,.15);
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.message.user .avatar {
+  background: #285b50;
+}
+
+.bubble {
+  max-width: 85%;
+  min-width: 0;
+  padding: 15px 18px;
+  border-radius: 15px;
+  background: var(--panel2);
+  border: 1px solid rgba(115,150,205,.13);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 18px rgba(0,0,0,.09);
+}
+
+.message.user .bubble {
+  background: linear-gradient(135deg,#244b80,#1c3861);
+  border-color: rgba(87,148,255,.25);
+}
+
+.source-details {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  font-size: 12px;
+}
+
+.source-details summary {
+  color: #8bb7ff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.source-card {
+  background: rgba(8,16,30,.7);
+  border: 1px solid rgba(115,150,205,.18);
+  border-radius: 8px;
+  padding: 11px;
+  margin-top: 9px;
+  color: #b9c8dd;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.source-title {
+  color: #8db7ff;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.composer-wrap {
+  padding: 15px clamp(16px,5%,55px) 24px;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(19,32,54,.96);
+  border: 1px solid rgba(115,150,205,.28);
+  border-radius: 17px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.2);
+  transition: .2s ease;
+}
+
+.composer:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(67,133,255,.1);
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: white;
+  padding: 9px;
+  font-size: 14px;
+}
+
+.composer input::placeholder {
+  color: #8194b0;
+}
+
+.send {
+  background: linear-gradient(135deg,#4385ff,#6256e8);
+  border: 0;
+  color: white;
+  border-radius: 9px;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: .2s ease;
+}
+
+.send:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 17px rgba(67,133,255,.3);
+}
+
+.send:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.hint {
+  text-align: center;
+  color: #8194b0;
+  font-size: 10px;
+  margin-top: 10px;
+}
+
+.right-panel {
+  min-width: 0;
+  width: 100%;
+  border-left: 1px solid rgba(115,150,205,.16);
+  background: rgba(12,22,40,.94);
+  padding: 26px 19px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.panel-heading {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.panel-sub {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.upload-box {
+  border: 1px dashed rgba(87,148,255,.5);
+  background: rgba(35,65,105,.18);
+  border-radius: 15px;
+  padding: 24px 14px;
+  text-align: center;
+  transition: .2s ease;
+}
+
+.upload-box:hover {
+  border-color: var(--blue);
+  background: rgba(35,65,105,.28);
+}
+
+.upload-icon {
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.upload-box p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 13px;
+}
+
+.upload-btn {
+  display: inline-block;
+  background: linear-gradient(135deg,#326fc1,#5147a5);
+  color: white;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 0;
+  transition: .2s ease;
+}
+
+.upload-btn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+#pdfFile {
+  display: none;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  margin: 25px 0 12px;
+}
+
+.doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.doc-item {
+  padding: 11px;
+  background: rgba(19,32,54,.9);
+  border: 1px solid rgba(115,150,205,.17);
+  border-radius: 11px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  transition: .2s ease;
+}
+
+.doc-item:hover {
+  border-color: rgba(87,148,255,.5);
+  transform: translateY(-1px);
+}
+
+.doc-icon {
+  font-size: 19px;
+}
+
+.doc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-name {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.doc-size {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.delete-btn {
+  background: transparent;
+  color: #ff8585;
+  border: 0;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 5px;
+  border-radius: 6px;
+  transition: .2s ease;
+}
+
+.delete-btn:hover {
+  background: rgba(255,90,90,.12);
+}
+
+.refresh-btn {
+  margin-top: 12px;
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: #b9c8dd;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: .2s ease;
+}
+
+.refresh-btn:hover {
+  border-color: var(--blue);
+  color: white;
+  background: rgba(67,133,255,.08);
+}
+
+.typing {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 8px;
+}
+
+.empty-docs {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.messages::-webkit-scrollbar,
+.history-list::-webkit-scrollbar,
+.right-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages::-webkit-scrollbar-thumb,
+.history-list::-webkit-scrollbar-thumb,
+.right-panel::-webkit-scrollbar-thumb {
+  background: #344969;
+  border-radius: 10px;
+}
+
+@media(max-width:950px) {
+  .sidebar {
+    flex-basis: 210px;
+    padding: 14px;
+  }
+
+  .content {
+    grid-template-columns: minmax(0,1fr) 260px;
+  }
+
+  .topbar {
+    padding: 0 18px;
+  }
+
+  .welcome {
+    margin-top: 8vh;
+  }
+}
+
+@media(max-width:680px) {
+  body {
+    overflow: auto;
+  }
+
+  .app {
+    min-height: 100vh;
+    height: 100dvh;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .content {
+    grid-template-columns: 1fr;
+  }
+
+  .right-panel {
+    display: none;
+  }
+
+  .topbar {
+    padding: 0 14px;
+  }
+
+  .status {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+
+  .messages {
+    padding: 18px 14px;
+  }
+
+  .composer-wrap {
+    padding: 12px;
+  }
+
+  .welcome {
+    margin-top: 7vh;
+  }
+
+  .welcome h1 {
+    font-size: 24px;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr;
+  }
+
+  .bubble {
+    max-width: 90%;
+  }
+
+  .composer {
+    border-radius: 13px;
+  }
+
+  .send {
+    padding: 11px 14px;
+  }
 }
 </style>
 </head>
@@ -205,377 +674,605 @@ body{
 <div class="app">
 
 <aside class="sidebar">
- <div class="brand">
-  <div class="logo">✦</div>
-  <div>
-   <h2>HR Policy AI</h2>
-   <p>Employee Assistant</p>
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div>
+      <h2>HR Policy AI</h2>
+      <p>Employee Assistant</p>
+    </div>
   </div>
- </div>
 
- <button class="new-chat" onclick="newChat()">＋ New Chat</button>
- <div class="side-label">Recent conversations</div>
- <div class="history-list" id="historyList"></div>
+  <button class="new-chat" onclick="newChat()">＋ New Chat</button>
 
- <div class="sidebar-bottom">
-  <strong>HR Policy Assistant</strong><br>
-  Powered by RAG Technology<br>
-  <span style="color:#29c58a">● Local AI system</span>
- </div>
+  <div class="side-label">Recent conversations</div>
+  <div class="history-list" id="historyList"></div>
+
+  <div class="sidebar-bottom">
+    <strong>HR Policy Assistant</strong><br>
+    Powered by RAG Technology<br>
+    <span style="color:#36d6a0">● Local AI system</span>
+  </div>
 </aside>
 
 <main class="main">
- <header class="topbar">
-  <h3>HR Policy Question Answering</h3>
-  <div class="status">● AI Assistant Online</div>
- </header>
 
- <div class="content">
-  <section class="chat-area">
-   <div class="messages" id="messages">
-    <div class="welcome" id="welcome">
-     <div class="welcome-icon">✦</div>
-     <h1>How can I help you today?</h1>
-     <p>Ask questions about company HR policies. I will search your uploaded handbook and provide answers with source references.</p>
-     <div class="suggestions">
-      <button class="suggestion" onclick="askSuggestion('How many annual leave days are provided to employees?')">📅 Annual leave policy</button>
-      <button class="suggestion" onclick="askSuggestion('How many paid sick days are allowed per year?')">🏥 Sick leave policy</button>
-      <button class="suggestion" onclick="askSuggestion('What are the standard working hours?')">🕘 Working hours</button>
-      <button class="suggestion" onclick="askSuggestion('What is the work from home policy?')">🏠 Work from home</button>
-     </div>
-    </div>
-   </div>
+  <header class="topbar">
+    <h3>HR Policy Question Answering</h3>
+    <div class="status">● AI Assistant Online</div>
+  </header>
 
-   <div class="composer-wrap">
-    <form class="composer" id="chatForm">
-     <input id="questionInput" placeholder="Ask anything about HR policies..." autocomplete="off">
-     <button class="send" id="sendBtn" type="submit">Send ➤</button>
-    </form>
-    <div class="hint">AI-generated answers may need verification against the official HR handbook.</div>
-   </div>
-  </section>
+  <div class="content">
 
-  <aside class="right-panel">
-   <div class="panel-heading">📄 Upload HR Handbook</div>
-   <div class="panel-sub">Upload your company PDF handbook to add policies to the knowledge base.</div>
+    <section class="chat-area">
 
-   <div class="upload-box">
-    <div class="upload-icon">📁</div>
-    <p>Choose a PDF file to upload</p>
-    <label class="upload-btn" for="pdfFile">＋ Upload PDF</label>
-    <input type="file" id="pdfFile" accept=".pdf,application/pdf">
-    <p id="uploadStatus" style="margin-top:12px;margin-bottom:0"></p>
-   </div>
+      <div class="messages" id="messages">
 
-   <div class="section-title">📚 Uploaded Documents</div>
-   <div class="doc-list" id="docList">
-    <div class="empty-docs">Loading documents...</div>
-   </div>
-   <button class="refresh-btn" onclick="loadDocuments()">↻ Refresh List</button>
-  </aside>
- </div>
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">✦</div>
+
+          <h1>How can I help you today?</h1>
+
+          <p>
+            Ask questions about company HR policies.
+            I will search your uploaded handbook and provide
+            answers with source references.
+          </p>
+
+          <div class="suggestions">
+
+            <button class="suggestion"
+              onclick="askSuggestion('How many annual leave days are provided to employees?')">
+              📅 Annual leave policy
+            </button>
+
+            <button class="suggestion"
+              onclick="askSuggestion('How many paid sick days are allowed per year?')">
+              🏥 Sick leave policy
+            </button>
+
+            <button class="suggestion"
+              onclick="askSuggestion('What are the standard working hours?')">
+              🕘 Working hours
+            </button>
+
+            <button class="suggestion"
+              onclick="askSuggestion('What is the work from home policy?')">
+              🏠 Work from home
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+
+      <div class="composer-wrap">
+
+        <form class="composer" id="chatForm">
+
+          <input
+            id="questionInput"
+            placeholder="Ask anything about HR policies..."
+            autocomplete="off"
+          >
+
+          <button class="send" id="sendBtn" type="submit">
+            Send ➤
+          </button>
+
+        </form>
+
+        <div class="hint">
+          AI-generated answers may need verification against the official HR handbook.
+        </div>
+
+      </div>
+
+    </section>
+
+    <aside class="right-panel">
+
+      <div class="panel-heading">📄 Upload HR Handbook</div>
+
+      <div class="panel-sub">
+        Upload your company PDF handbook to add policies to the knowledge base.
+      </div>
+
+      <div class="upload-box">
+
+        <div class="upload-icon">📁</div>
+
+        <p>Choose a PDF file to upload</p>
+
+        <label class="upload-btn" for="pdfFile">
+          ＋ Upload PDF
+        </label>
+
+        <input
+          type="file"
+          id="pdfFile"
+          accept=".pdf,application/pdf"
+        >
+
+        <p id="uploadStatus" style="margin-top:12px;margin-bottom:0"></p>
+
+      </div>
+
+      <div class="section-title">📚 Uploaded Documents</div>
+
+      <div class="doc-list" id="docList">
+        <div class="empty-docs">Loading documents...</div>
+      </div>
+
+      <button class="refresh-btn" onclick="loadDocuments()">
+        ↻ Refresh List
+      </button>
+
+    </aside>
+
+  </div>
 </main>
 </div>
 
 <script>
-const API="http://127.0.0.1:8000/api";
-let chatHistory=[];
-let currentChat=null;
-let busy=false;
+const API = "http://127.0.0.1:8000/api";
 
-function getSavedHistory(){
- try{
-  const saved=JSON.parse(localStorage.getItem("hrChatHistory")||"[]");
-  return saved.filter(chat=>chat && Array.isArray(chat.messages) && chat.messages.length>0);
- }catch{return []}
+let chatHistory = [];
+let currentChat = null;
+let busy = false;
+
+function getSavedHistory() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("hrChatHistory") || "[]"
+    );
+
+    return saved.filter(
+      chat => chat && Array.isArray(chat.messages) &&
+      chat.messages.length > 0
+    );
+
+  } catch {
+    return [];
+  }
 }
 
-function saveHistory(){
- localStorage.setItem("hrChatHistory",JSON.stringify(chatHistory));
+function saveHistory() {
+  localStorage.setItem(
+    "hrChatHistory",
+    JSON.stringify(chatHistory)
+  );
 }
 
-function renderHistory(){
- const list=document.getElementById("historyList");
- list.innerHTML="";
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
 
- chatHistory.forEach((chat,index)=>{
-  const item=document.createElement("div");
-  item.className="history-item"+(chat===currentChat?" active":"");
-  item.textContent=chat.title||"Conversation";
-  item.title=item.textContent;
-  item.onclick=()=>openChat(index);
-  list.appendChild(item);
- });
-}
+  chatHistory.forEach((chat, index) => {
 
-function openChat(index){
- const chat=chatHistory[index];
- if(!chat)return;
+    const item = document.createElement("div");
 
- currentChat=chat;
- const messages=document.getElementById("messages");
- messages.innerHTML="";
- chat.messages.forEach(item=>renderMessage(item,false));
- renderHistory();
-}
+    item.className =
+      "history-item" +
+      (chat === currentChat ? " active" : "");
 
-function newChat(){
- currentChat=null;
- const messages=document.getElementById("messages");
+    item.textContent = chat.title || "Conversation";
+    item.title = item.textContent;
 
- messages.innerHTML=`
- <div class="welcome" id="welcome">
- <div class="welcome-icon">✦</div>
- <h1>How can I help you today?</h1>
- <p>Ask questions about company HR policies. I will search your uploaded handbook and provide answers with source references.</p>
- <div class="suggestions">
- <button class="suggestion" onclick="askSuggestion('How many annual leave days are provided to employees?')">📅 Annual leave policy</button>
- <button class="suggestion" onclick="askSuggestion('How many paid sick days are allowed per year?')">🏥 Sick leave policy</button>
- <button class="suggestion" onclick="askSuggestion('What are the standard working hours?')">🕘 Working hours</button>
- <button class="suggestion" onclick="askSuggestion('What is the work from home policy?')">🏠 Work from home</button>
- </div></div>`;
+    item.onclick = () => openChat(index);
 
- document.getElementById("questionInput").value="";
- renderHistory();
-}
-
-function renderMessage(item,save=false){
- const messages=document.getElementById("messages");
- document.getElementById("welcome")?.remove();
-
- const row=document.createElement("div");
- row.className="message "+item.type;
-
- const avatar=document.createElement("div");
- avatar.className="avatar";
- avatar.textContent=item.type==="user"?"👤":"✦";
-
- const body=document.createElement("div");
- body.className="bubble";
- body.textContent=item.text;
-
- if(item.type==="bot" && Array.isArray(item.sources) && item.sources.length){
-  const details=document.createElement("details");
-  details.className="source-details";
-
-  const summary=document.createElement("summary");
-  summary.textContent="View Retrieved Sources ("+item.sources.length+")";
-  details.appendChild(summary);
-
-  item.sources.forEach((source,index)=>{
-   const card=document.createElement("div");
-   card.className="source-card";
-
-   const heading=document.createElement("div");
-   heading.className="source-title";
-   heading.textContent="Source "+(index+1)+" | "+(source.filename||"Document")+" | Page "+(source.page_number??"N/A");
-
-   const content=document.createElement("div");
-   content.textContent=source.text||source.content||"";
-
-   card.appendChild(heading);
-   card.appendChild(content);
-   details.appendChild(card);
+    list.appendChild(item);
   });
+}
 
-  body.appendChild(details);
- }
+function openChat(index) {
+  const chat = chatHistory[index];
+  if (!chat) return;
 
- row.appendChild(avatar);
- row.appendChild(body);
- messages.appendChild(row);
- messages.scrollTop=messages.scrollHeight;
+  currentChat = chat;
 
- if(save){
-  if(!currentChat){
-   currentChat={
-    title:item.type==="user"?item.text.slice(0,35):"New conversation",
-    messages:[]
-   };
-   chatHistory.push(currentChat);
-  }
+  const messages = document.getElementById("messages");
+  messages.innerHTML = "";
 
-  if(item.type==="user" && currentChat.messages.length===0){
-   currentChat.title=item.text.slice(0,35);
-  }
+  chat.messages.forEach(item => renderMessage(item, false));
 
-  currentChat.messages.push(item);
-  saveHistory();
   renderHistory();
- }
 }
 
-function askSuggestion(question){
- document.getElementById("questionInput").value=question;
- sendMessage();
+function newChat() {
+  currentChat = null;
+
+  const messages = document.getElementById("messages");
+
+  messages.innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">✦</div>
+
+      <h1>How can I help you today?</h1>
+
+      <p>
+        Ask questions about company HR policies.
+        I will search your uploaded handbook and provide
+        answers with source references.
+      </p>
+
+      <div class="suggestions">
+
+        <button class="suggestion"
+          onclick="askSuggestion('How many annual leave days are provided to employees?')">
+          📅 Annual leave policy
+        </button>
+
+        <button class="suggestion"
+          onclick="askSuggestion('How many paid sick days are allowed per year?')">
+          🏥 Sick leave policy
+        </button>
+
+        <button class="suggestion"
+          onclick="askSuggestion('What are the standard working hours?')">
+          🕘 Working hours
+        </button>
+
+        <button class="suggestion"
+          onclick="askSuggestion('What is the work from home policy?')">
+          🏠 Work from home
+        </button>
+
+      </div>
+    </div>
+  `;
+
+  document.getElementById("questionInput").value = "";
+
+  renderHistory();
 }
 
-async function sendMessage(){
- if(busy)return;
+function renderMessage(item, save = false) {
+  const messages = document.getElementById("messages");
 
- const input=document.getElementById("questionInput");
- const question=input.value.trim();
- if(!question)return;
+  document.getElementById("welcome")?.remove();
 
- busy=true;
- document.getElementById("sendBtn").disabled=true;
- input.value="";
+  const row = document.createElement("div");
+  row.className = "message " + item.type;
 
- renderMessage({type:"user",text:question},true);
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = item.type === "user" ? "👤" : "✦";
 
- const loading=document.createElement("div");
- loading.className="typing";
- loading.id="typing";
- loading.textContent="✦ AI is searching the handbook...";
- document.getElementById("messages").appendChild(loading);
+  const body = document.createElement("div");
+  body.className = "bubble";
+  body.textContent = item.text;
 
- try{
-  const response=await fetch(API+"/chat",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({question:question})
-  });
+  if (
+    item.type === "bot" &&
+    Array.isArray(item.sources) &&
+    item.sources.length
+  ) {
 
-  if(!response.ok)throw new Error("Server error: "+response.status);
+    const details = document.createElement("details");
+    details.className = "source-details";
 
-  const data=await response.json();
-  loading.remove();
+    const summary = document.createElement("summary");
 
-  renderMessage({
-   type:"bot",
-   text:data.answer||"No answer received.",
-   sources:Array.isArray(data.sources)?data.sources:[]
-  },true);
+    summary.textContent =
+      "View Retrieved Sources (" + item.sources.length + ")";
 
- }catch(error){
-  loading.remove();
-  renderMessage({
-   type:"bot",
-   text:"Unable to connect to the backend. Please make sure the FastAPI server is running.\n\n"+error.message,
-   sources:[]
-  },true);
- }finally{
-  busy=false;
-  document.getElementById("sendBtn").disabled=false;
-  input.focus();
- }
-}
+    details.appendChild(summary);
 
-document.getElementById("chatForm").addEventListener("submit",function(e){
- e.preventDefault();
- sendMessage();
-});
+    item.sources.forEach((source, index) => {
 
-document.getElementById("pdfFile").addEventListener("change",async function(){
- const file=this.files[0];
- if(!file)return;
+      const card = document.createElement("div");
+      card.className = "source-card";
 
- const status=document.getElementById("uploadStatus");
+      const heading = document.createElement("div");
+      heading.className = "source-title";
 
- if(!file.name.toLowerCase().endsWith(".pdf")){
-  status.textContent="Please select a PDF file.";
-  this.value="";
-  return;
- }
+      heading.textContent =
+        "Source " + (index + 1) +
+        " | " + (source.filename || "Document") +
+        " | Page " + (source.page_number ?? "N/A");
 
- status.textContent="Uploading PDF...";
- const formData=new FormData();
- formData.append("file",file);
+      const content = document.createElement("div");
 
- try{
-  const response=await fetch(API+"/upload",{
-   method:"POST",body:formData
-  });
+      content.textContent =
+        source.text || source.content || "";
 
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.detail||"Upload failed");
+      card.appendChild(heading);
+      card.appendChild(content);
 
-  status.textContent="✓ PDF uploaded successfully!";
-  await loadDocuments();
- }catch(error){
-  status.textContent="Upload failed: "+error.message;
- }finally{
-  this.value="";
- }
-});
+      details.appendChild(card);
+    });
 
-async function loadDocuments(){
- const list=document.getElementById("docList");
- list.innerHTML='<div class="empty-docs">Loading...</div>';
-
- try{
-  const response=await fetch(API+"/documents");
-  if(!response.ok)throw new Error("Could not load documents");
-
-  const data=await response.json();
-  const docs=Array.isArray(data)?data:(data.documents||data.files||[]);
-
-  if(!docs.length){
-   list.innerHTML='<div class="empty-docs">No documents uploaded yet.</div>';
-   return;
+    body.appendChild(details);
   }
 
-  list.innerHTML="";
+  row.appendChild(avatar);
+  row.appendChild(body);
 
-  docs.forEach(doc=>{
-   const filename=typeof doc==="string"?doc:(doc.filename||doc.name||"Document");
-   const size=typeof doc==="object"?(doc.size||""):"";
+  messages.appendChild(row);
+  messages.scrollTop = messages.scrollHeight;
 
-   const item=document.createElement("div");
-   item.className="doc-item";
+  if (save) {
 
-   const icon=document.createElement("div");
-   icon.className="doc-icon";
-   icon.textContent="📄";
+    if (!currentChat) {
 
-   const info=document.createElement("div");
-   info.className="doc-info";
+      currentChat = {
+        title: item.type === "user"
+          ? item.text.slice(0, 35)
+          : "New conversation",
+        messages: []
+      };
 
-   const name=document.createElement("div");
-   name.className="doc-name";
-   name.textContent=filename;
+      chatHistory.push(currentChat);
+    }
 
-   const sizeText=document.createElement("div");
-   sizeText.className="doc-size";
-   sizeText.textContent=size;
+    if (
+      item.type === "user" &&
+      currentChat.messages.length === 0
+    ) {
+      currentChat.title = item.text.slice(0, 35);
+    }
 
-   const del=document.createElement("button");
-   del.className="delete-btn";
-   del.textContent="Delete";
-   del.onclick=()=>deleteDocument(filename);
+    currentChat.messages.push(item);
 
-   info.appendChild(name);
-   info.appendChild(sizeText);
-   item.appendChild(icon);
-   item.appendChild(info);
-   item.appendChild(del);
-   list.appendChild(item);
-  });
-
- }catch(error){
-  list.innerHTML='<div class="empty-docs">Could not load documents. Check backend connection.</div>';
- }
+    saveHistory();
+    renderHistory();
+  }
 }
 
-async function deleteDocument(filename){
- if(!confirm("Delete "+filename+" from the knowledge base?"))return;
-
- try{
-  const response=await fetch(API+"/documents/"+encodeURIComponent(filename),{
-   method:"DELETE"
-  });
-
-  if(!response.ok)throw new Error("Delete failed");
-
-  await loadDocuments();
- }catch(error){
-  alert("Could not delete document: "+error.message);
- }
+function askSuggestion(question) {
+  document.getElementById("questionInput").value = question;
+  sendMessage();
 }
 
-chatHistory=getSavedHistory();
+async function sendMessage() {
+
+  if (busy) return;
+
+  const input = document.getElementById("questionInput");
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  busy = true;
+
+  document.getElementById("sendBtn").disabled = true;
+  input.value = "";
+
+  renderMessage({
+    type: "user",
+    text: question
+  }, true);
+
+  const loading = document.createElement("div");
+
+  loading.className = "typing";
+  loading.id = "typing";
+  loading.textContent = "✦ AI is searching the handbook...";
+
+  document.getElementById("messages").appendChild(loading);
+
+  try {
+
+    const response = await fetch(API + "/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: question
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Server error: " + response.status);
+    }
+
+    const data = await response.json();
+
+    loading.remove();
+
+    renderMessage({
+      type: "bot",
+      text: data.answer || "No answer received.",
+      sources: Array.isArray(data.sources) ? data.sources : []
+    }, true);
+
+  } catch (error) {
+
+    loading.remove();
+
+    renderMessage({
+      type: "bot",
+      text:
+        "Unable to connect to the backend. Please make sure the FastAPI server is running.\n\n" +
+        error.message,
+      sources: []
+    }, true);
+
+  } finally {
+
+    busy = false;
+
+    document.getElementById("sendBtn").disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById("chatForm").addEventListener(
+  "submit",
+  function(e) {
+    e.preventDefault();
+    sendMessage();
+  }
+);
+
+document.getElementById("pdfFile").addEventListener(
+  "change",
+  async function() {
+
+    const file = this.files[0];
+    if (!file) return;
+
+    const status = document.getElementById("uploadStatus");
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+
+      status.textContent = "Please select a PDF file.";
+      this.value = "";
+
+      return;
+    }
+
+    status.textContent = "Uploading PDF...";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+
+      const response = await fetch(API + "/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Upload failed");
+      }
+
+      status.textContent = "✓ PDF uploaded successfully!";
+
+      await loadDocuments();
+
+    } catch (error) {
+
+      status.textContent = "Upload failed: " + error.message;
+
+    } finally {
+
+      this.value = "";
+    }
+  }
+);
+
+async function loadDocuments() {
+
+  const list = document.getElementById("docList");
+
+  list.innerHTML =
+    '<div class="empty-docs">Loading...</div>';
+
+  try {
+
+    const response = await fetch(API + "/documents");
+
+    if (!response.ok) {
+      throw new Error("Could not load documents");
+    }
+
+    const data = await response.json();
+
+    const docs = Array.isArray(data)
+      ? data
+      : (data.documents || data.files || []);
+
+    if (!docs.length) {
+
+      list.innerHTML =
+        '<div class="empty-docs">No documents uploaded yet.</div>';
+
+      return;
+    }
+
+    list.innerHTML = "";
+
+    docs.forEach(doc => {
+
+      const filename =
+        typeof doc === "string"
+          ? doc
+          : (doc.filename || doc.name || "Document");
+
+      const size =
+        typeof doc === "object"
+          ? (doc.size || "")
+          : "";
+
+      const item = document.createElement("div");
+      item.className = "doc-item";
+
+      const icon = document.createElement("div");
+      icon.className = "doc-icon";
+      icon.textContent = "📄";
+
+      const info = document.createElement("div");
+      info.className = "doc-info";
+
+      const name = document.createElement("div");
+      name.className = "doc-name";
+      name.textContent = filename;
+
+      const sizeText = document.createElement("div");
+      sizeText.className = "doc-size";
+      sizeText.textContent = size;
+
+      const del = document.createElement("button");
+      del.className = "delete-btn";
+      del.textContent = "Delete";
+
+      del.onclick = () => deleteDocument(filename);
+
+      info.appendChild(name);
+      info.appendChild(sizeText);
+
+      item.appendChild(icon);
+      item.appendChild(info);
+      item.appendChild(del);
+
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+
+    list.innerHTML =
+      '<div class="empty-docs">Could not load documents. Check backend connection.</div>';
+  }
+}
+
+async function deleteDocument(filename) {
+
+  if (!confirm("Delete " + filename + " from the knowledge base?")) {
+    return;
+  }
+
+  try {
+
+    const response = await fetch(
+      API + "/documents/" + encodeURIComponent(filename),
+      {
+        method: "DELETE"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Delete failed");
+    }
+
+    await loadDocuments();
+
+  } catch (error) {
+
+    alert("Could not delete document: " + error.message);
+  }
+}
+
+chatHistory = getSavedHistory();
+
 renderHistory();
 loadDocuments();
+
 </script>
 </body>
 </html>
+```
