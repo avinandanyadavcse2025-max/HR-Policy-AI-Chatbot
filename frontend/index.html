@@ -1,0 +1,581 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Policy AI Assistant</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --bg:#0b1020;--panel:#111a2e;--panel2:#17233a;
+ --border:#26344e;--text:#edf3ff;--muted:#91a1bb;
+ --blue:#4385ff;--green:#29c58a;
+}
+body{
+ font-family:Inter,Segoe UI,Arial,sans-serif;
+ background:var(--bg);color:var(--text);
+ height:100vh;overflow:hidden;
+}
+.app{display:flex;height:100vh;width:100%;min-width:0}
+.sidebar{
+ flex:0 0 260px;background:#0e1729;
+ border-right:1px solid var(--border);
+ display:flex;flex-direction:column;padding:20px;gap:18px;
+ min-width:0;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:42px;height:42px;border-radius:13px;
+ background:linear-gradient(135deg,#4385ff,#7658ed);
+ display:grid;place-items:center;font-size:22px;
+}
+.brand h2{font-size:17px}
+.brand p{font-size:11px;color:var(--muted);margin-top:4px}
+.new-chat{
+ padding:13px;border:1px solid #426fc2;
+ background:#172c4e;color:white;border-radius:10px;
+ cursor:pointer;font-weight:600;
+}
+.new-chat:hover{background:#203d69}
+.side-label{
+ font-size:11px;text-transform:uppercase;
+ letter-spacing:1px;color:var(--muted);margin:5px 0;
+}
+.history-list{overflow-y:auto;flex:1;min-height:0}
+.history-item{
+ padding:11px;border-radius:8px;color:#c5d1e5;
+ font-size:13px;cursor:pointer;margin-bottom:5px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.history-item:hover,.history-item.active{background:var(--panel2)}
+.sidebar-bottom{
+ border-top:1px solid var(--border);padding-top:15px;
+ color:var(--muted);font-size:12px;line-height:1.7;
+}
+.main{
+ flex:1;display:flex;flex-direction:column;
+ min-width:0;overflow:hidden;
+}
+.topbar{
+ flex:0 0 70px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 24px;background:#0e1729;gap:10px;
+}
+.topbar h3{font-size:15px}
+.status{font-size:12px;color:var(--green);white-space:nowrap}
+.content{
+ flex:1;display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(260px,310px);
+ min-width:0;min-height:0;width:100%;overflow:hidden;
+}
+.chat-area{
+ display:flex;flex-direction:column;
+ min-width:0;min-height:0;
+}
+.messages{
+ flex:1;overflow-y:auto;min-height:0;
+ padding:28px clamp(16px,5%,55px);
+ scroll-behavior:smooth;
+}
+.welcome{text-align:center;margin:9vh auto 35px;max-width:520px}
+.welcome-icon{
+ margin:auto auto 18px;width:65px;height:65px;
+ border-radius:20px;display:grid;place-items:center;
+ font-size:30px;background:linear-gradient(135deg,#193b70,#382d72);
+}
+.welcome h1{font-size:27px;margin-bottom:12px}
+.welcome p{color:var(--muted);font-size:14px;line-height:1.7}
+.suggestions{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;max-width:620px;margin:25px auto;
+}
+.suggestion{
+ padding:13px;text-align:left;background:var(--panel);
+ border:1px solid var(--border);border-radius:10px;
+ color:#dce7fa;font-size:12px;cursor:pointer;
+}
+.suggestion:hover{border-color:var(--blue)}
+.message{display:flex;gap:12px;margin:20px 0;align-items:flex-start}
+.avatar{
+ width:34px;height:34px;flex-shrink:0;border-radius:11px;
+ display:grid;place-items:center;background:#1c3760;font-size:15px;
+}
+.message.user{flex-direction:row-reverse}
+.message.user .avatar{background:#285b50}
+.bubble{
+ max-width:85%;min-width:0;padding:14px 16px;
+ border-radius:13px;background:var(--panel2);
+ font-size:14px;line-height:1.7;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.message.user .bubble{background:#1b3761}
+.source-details{
+ margin-top:12px;border-top:1px solid var(--border);
+ padding-top:10px;font-size:12px;
+}
+.source-details summary{color:#8bb7ff;cursor:pointer;font-weight:600}
+.source-card{
+ background:#101b30;border:1px solid var(--border);
+ border-radius:8px;padding:11px;margin-top:9px;
+ color:#b9c8dd;font-size:12px;line-height:1.6;
+}
+.source-title{color:#8db7ff;font-weight:600;margin-bottom:5px}
+.composer-wrap{padding:15px clamp(16px,5%,55px) 20px}
+.composer{
+ display:flex;align-items:center;gap:10px;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:14px;padding:9px 10px;
+}
+.composer:focus-within{border-color:var(--blue)}
+.composer input{
+ flex:1;min-width:0;background:transparent;border:0;
+ outline:0;color:white;padding:9px;font-size:14px;
+}
+.send{
+ background:var(--blue);border:0;color:white;
+ border-radius:9px;padding:11px 17px;
+ cursor:pointer;font-weight:600;white-space:nowrap;
+}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.hint{text-align:center;color:#667994;font-size:10px;margin-top:10px}
+.right-panel{
+ min-width:0;width:100%;border-left:1px solid var(--border);
+ background:#0e1729;padding:22px 17px;overflow-y:auto;
+ overflow-x:hidden;
+}
+.panel-heading{font-size:14px;font-weight:700;margin-bottom:7px}
+.panel-sub{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.upload-box{
+ border:1px dashed #405779;background:#131f34;
+ border-radius:12px;padding:20px 12px;text-align:center;
+}
+.upload-icon{font-size:27px;margin-bottom:9px}
+.upload-box p{font-size:12px;color:var(--muted);margin-bottom:13px}
+.upload-btn{
+ display:inline-block;background:#244a80;color:white;
+ border-radius:8px;padding:10px 14px;font-size:12px;
+ cursor:pointer;border:0;
+}
+#pdfFile{display:none}
+.section-title{font-size:12px;font-weight:700;margin:25px 0 12px}
+.doc-list{display:flex;flex-direction:column;gap:9px}
+.doc-item{
+ padding:11px;background:var(--panel);
+ border:1px solid var(--border);border-radius:9px;
+ display:flex;gap:9px;align-items:center;min-width:0;
+}
+.doc-icon{font-size:19px}
+.doc-info{flex:1;min-width:0}
+.doc-name{font-size:11px;overflow-wrap:anywhere}
+.doc-size{font-size:10px;color:var(--muted);margin-top:4px}
+.delete-btn{
+ background:transparent;color:#ff8585;border:0;
+ cursor:pointer;font-size:11px;padding:5px;
+}
+.refresh-btn{
+ margin-top:12px;width:100%;background:transparent;
+ border:1px solid var(--border);color:#b9c8dd;
+ border-radius:8px;padding:10px;cursor:pointer;font-size:11px;
+}
+.typing{color:var(--muted);font-size:12px;padding:8px}
+.empty-docs{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:950px){
+ .sidebar{flex-basis:210px;padding:14px}
+ .content{grid-template-columns:minmax(0,1fr) 260px}
+}
+@media(max-width:680px){
+ body{overflow:auto}
+ .app{min-height:100vh;height:100dvh}
+ .sidebar{display:none}
+ .content{grid-template-columns:1fr}
+ .right-panel{display:none}
+ .topbar{padding:0 15px}
+ .messages{padding:18px 14px}
+ .composer-wrap{padding:12px}
+ .welcome h1{font-size:22px}
+ .suggestions{grid-template-columns:1fr}
+ .bubble{max-width:90%}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="brand">
+  <div class="logo">✦</div>
+  <div>
+   <h2>HR Policy AI</h2>
+   <p>Employee Assistant</p>
+  </div>
+ </div>
+
+ <button class="new-chat" onclick="newChat()">＋ New Chat</button>
+ <div class="side-label">Recent conversations</div>
+ <div class="history-list" id="historyList"></div>
+
+ <div class="sidebar-bottom">
+  <strong>HR Policy Assistant</strong><br>
+  Powered by RAG Technology<br>
+  <span style="color:#29c58a">● Local AI system</span>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <h3>HR Policy Question Answering</h3>
+  <div class="status">● AI Assistant Online</div>
+ </header>
+
+ <div class="content">
+  <section class="chat-area">
+   <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+     <div class="welcome-icon">✦</div>
+     <h1>How can I help you today?</h1>
+     <p>Ask questions about company HR policies. I will search your uploaded handbook and provide answers with source references.</p>
+     <div class="suggestions">
+      <button class="suggestion" onclick="askSuggestion('How many annual leave days are provided to employees?')">📅 Annual leave policy</button>
+      <button class="suggestion" onclick="askSuggestion('How many paid sick days are allowed per year?')">🏥 Sick leave policy</button>
+      <button class="suggestion" onclick="askSuggestion('What are the standard working hours?')">🕘 Working hours</button>
+      <button class="suggestion" onclick="askSuggestion('What is the work from home policy?')">🏠 Work from home</button>
+     </div>
+    </div>
+   </div>
+
+   <div class="composer-wrap">
+    <form class="composer" id="chatForm">
+     <input id="questionInput" placeholder="Ask anything about HR policies..." autocomplete="off">
+     <button class="send" id="sendBtn" type="submit">Send ➤</button>
+    </form>
+    <div class="hint">AI-generated answers may need verification against the official HR handbook.</div>
+   </div>
+  </section>
+
+  <aside class="right-panel">
+   <div class="panel-heading">📄 Upload HR Handbook</div>
+   <div class="panel-sub">Upload your company PDF handbook to add policies to the knowledge base.</div>
+
+   <div class="upload-box">
+    <div class="upload-icon">📁</div>
+    <p>Choose a PDF file to upload</p>
+    <label class="upload-btn" for="pdfFile">＋ Upload PDF</label>
+    <input type="file" id="pdfFile" accept=".pdf,application/pdf">
+    <p id="uploadStatus" style="margin-top:12px;margin-bottom:0"></p>
+   </div>
+
+   <div class="section-title">📚 Uploaded Documents</div>
+   <div class="doc-list" id="docList">
+    <div class="empty-docs">Loading documents...</div>
+   </div>
+   <button class="refresh-btn" onclick="loadDocuments()">↻ Refresh List</button>
+  </aside>
+ </div>
+</main>
+</div>
+
+<script>
+const API="http://127.0.0.1:8000/api";
+let chatHistory=[];
+let currentChat=null;
+let busy=false;
+
+function getSavedHistory(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("hrChatHistory")||"[]");
+  return saved.filter(chat=>chat && Array.isArray(chat.messages) && chat.messages.length>0);
+ }catch{return []}
+}
+
+function saveHistory(){
+ localStorage.setItem("hrChatHistory",JSON.stringify(chatHistory));
+}
+
+function renderHistory(){
+ const list=document.getElementById("historyList");
+ list.innerHTML="";
+
+ chatHistory.forEach((chat,index)=>{
+  const item=document.createElement("div");
+  item.className="history-item"+(chat===currentChat?" active":"");
+  item.textContent=chat.title||"Conversation";
+  item.title=item.textContent;
+  item.onclick=()=>openChat(index);
+  list.appendChild(item);
+ });
+}
+
+function openChat(index){
+ const chat=chatHistory[index];
+ if(!chat)return;
+
+ currentChat=chat;
+ const messages=document.getElementById("messages");
+ messages.innerHTML="";
+ chat.messages.forEach(item=>renderMessage(item,false));
+ renderHistory();
+}
+
+function newChat(){
+ currentChat=null;
+ const messages=document.getElementById("messages");
+
+ messages.innerHTML=`
+ <div class="welcome" id="welcome">
+ <div class="welcome-icon">✦</div>
+ <h1>How can I help you today?</h1>
+ <p>Ask questions about company HR policies. I will search your uploaded handbook and provide answers with source references.</p>
+ <div class="suggestions">
+ <button class="suggestion" onclick="askSuggestion('How many annual leave days are provided to employees?')">📅 Annual leave policy</button>
+ <button class="suggestion" onclick="askSuggestion('How many paid sick days are allowed per year?')">🏥 Sick leave policy</button>
+ <button class="suggestion" onclick="askSuggestion('What are the standard working hours?')">🕘 Working hours</button>
+ <button class="suggestion" onclick="askSuggestion('What is the work from home policy?')">🏠 Work from home</button>
+ </div></div>`;
+
+ document.getElementById("questionInput").value="";
+ renderHistory();
+}
+
+function renderMessage(item,save=false){
+ const messages=document.getElementById("messages");
+ document.getElementById("welcome")?.remove();
+
+ const row=document.createElement("div");
+ row.className="message "+item.type;
+
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent=item.type==="user"?"👤":"✦";
+
+ const body=document.createElement("div");
+ body.className="bubble";
+ body.textContent=item.text;
+
+ if(item.type==="bot" && Array.isArray(item.sources) && item.sources.length){
+  const details=document.createElement("details");
+  details.className="source-details";
+
+  const summary=document.createElement("summary");
+  summary.textContent="View Retrieved Sources ("+item.sources.length+")";
+  details.appendChild(summary);
+
+  item.sources.forEach((source,index)=>{
+   const card=document.createElement("div");
+   card.className="source-card";
+
+   const heading=document.createElement("div");
+   heading.className="source-title";
+   heading.textContent="Source "+(index+1)+" | "+(source.filename||"Document")+" | Page "+(source.page_number??"N/A");
+
+   const content=document.createElement("div");
+   content.textContent=source.text||source.content||"";
+
+   card.appendChild(heading);
+   card.appendChild(content);
+   details.appendChild(card);
+  });
+
+  body.appendChild(details);
+ }
+
+ row.appendChild(avatar);
+ row.appendChild(body);
+ messages.appendChild(row);
+ messages.scrollTop=messages.scrollHeight;
+
+ if(save){
+  if(!currentChat){
+   currentChat={
+    title:item.type==="user"?item.text.slice(0,35):"New conversation",
+    messages:[]
+   };
+   chatHistory.push(currentChat);
+  }
+
+  if(item.type==="user" && currentChat.messages.length===0){
+   currentChat.title=item.text.slice(0,35);
+  }
+
+  currentChat.messages.push(item);
+  saveHistory();
+  renderHistory();
+ }
+}
+
+function askSuggestion(question){
+ document.getElementById("questionInput").value=question;
+ sendMessage();
+}
+
+async function sendMessage(){
+ if(busy)return;
+
+ const input=document.getElementById("questionInput");
+ const question=input.value.trim();
+ if(!question)return;
+
+ busy=true;
+ document.getElementById("sendBtn").disabled=true;
+ input.value="";
+
+ renderMessage({type:"user",text:question},true);
+
+ const loading=document.createElement("div");
+ loading.className="typing";
+ loading.id="typing";
+ loading.textContent="✦ AI is searching the handbook...";
+ document.getElementById("messages").appendChild(loading);
+
+ try{
+  const response=await fetch(API+"/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question:question})
+  });
+
+  if(!response.ok)throw new Error("Server error: "+response.status);
+
+  const data=await response.json();
+  loading.remove();
+
+  renderMessage({
+   type:"bot",
+   text:data.answer||"No answer received.",
+   sources:Array.isArray(data.sources)?data.sources:[]
+  },true);
+
+ }catch(error){
+  loading.remove();
+  renderMessage({
+   type:"bot",
+   text:"Unable to connect to the backend. Please make sure the FastAPI server is running.\n\n"+error.message,
+   sources:[]
+  },true);
+ }finally{
+  busy=false;
+  document.getElementById("sendBtn").disabled=false;
+  input.focus();
+ }
+}
+
+document.getElementById("chatForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ sendMessage();
+});
+
+document.getElementById("pdfFile").addEventListener("change",async function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ const status=document.getElementById("uploadStatus");
+
+ if(!file.name.toLowerCase().endsWith(".pdf")){
+  status.textContent="Please select a PDF file.";
+  this.value="";
+  return;
+ }
+
+ status.textContent="Uploading PDF...";
+ const formData=new FormData();
+ formData.append("file",file);
+
+ try{
+  const response=await fetch(API+"/upload",{
+   method:"POST",body:formData
+  });
+
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Upload failed");
+
+  status.textContent="✓ PDF uploaded successfully!";
+  await loadDocuments();
+ }catch(error){
+  status.textContent="Upload failed: "+error.message;
+ }finally{
+  this.value="";
+ }
+});
+
+async function loadDocuments(){
+ const list=document.getElementById("docList");
+ list.innerHTML='<div class="empty-docs">Loading...</div>';
+
+ try{
+  const response=await fetch(API+"/documents");
+  if(!response.ok)throw new Error("Could not load documents");
+
+  const data=await response.json();
+  const docs=Array.isArray(data)?data:(data.documents||data.files||[]);
+
+  if(!docs.length){
+   list.innerHTML='<div class="empty-docs">No documents uploaded yet.</div>';
+   return;
+  }
+
+  list.innerHTML="";
+
+  docs.forEach(doc=>{
+   const filename=typeof doc==="string"?doc:(doc.filename||doc.name||"Document");
+   const size=typeof doc==="object"?(doc.size||""):"";
+
+   const item=document.createElement("div");
+   item.className="doc-item";
+
+   const icon=document.createElement("div");
+   icon.className="doc-icon";
+   icon.textContent="📄";
+
+   const info=document.createElement("div");
+   info.className="doc-info";
+
+   const name=document.createElement("div");
+   name.className="doc-name";
+   name.textContent=filename;
+
+   const sizeText=document.createElement("div");
+   sizeText.className="doc-size";
+   sizeText.textContent=size;
+
+   const del=document.createElement("button");
+   del.className="delete-btn";
+   del.textContent="Delete";
+   del.onclick=()=>deleteDocument(filename);
+
+   info.appendChild(name);
+   info.appendChild(sizeText);
+   item.appendChild(icon);
+   item.appendChild(info);
+   item.appendChild(del);
+   list.appendChild(item);
+  });
+
+ }catch(error){
+  list.innerHTML='<div class="empty-docs">Could not load documents. Check backend connection.</div>';
+ }
+}
+
+async function deleteDocument(filename){
+ if(!confirm("Delete "+filename+" from the knowledge base?"))return;
+
+ try{
+  const response=await fetch(API+"/documents/"+encodeURIComponent(filename),{
+   method:"DELETE"
+  });
+
+  if(!response.ok)throw new Error("Delete failed");
+
+  await loadDocuments();
+ }catch(error){
+  alert("Could not delete document: "+error.message);
+ }
+}
+
+chatHistory=getSavedHistory();
+renderHistory();
+loadDocuments();
+</script>
+</body>
+</html>

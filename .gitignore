@@ -1,0 +1,18 @@
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+app/chroma_db/
+uploads/*
+!uploads/.gitkeep
+app/uploads/*
+!app/uploads/.gitkeep
+
+# Backup files
+*_backup.*
+*_before_citations.*
+*_before_delete_backup.*
